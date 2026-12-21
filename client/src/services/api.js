@@ -3,9 +3,26 @@ import axios from 'axios';
 export const TOKEN_STORAGE_KEY = 'civixfix_token';
 export const UNAUTHORIZED_EVENT = 'civixfix:unauthorized';
 
+function resolveApiBaseUrl() {
+  const rawUrl = import.meta.env.VITE_API_URL?.trim();
+
+  if (!rawUrl) {
+    return '/api';
+  }
+
+  const normalized = rawUrl.replace(/\/+$/, '');
+  if (normalized === '/api' || normalized.endsWith('/api')) {
+    return normalized;
+  }
+
+  return `${normalized}/api`;
+}
+
+export const API_BASE_URL = resolveApiBaseUrl();
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
-  timeout: 10000,
+  baseURL: API_BASE_URL,
+  timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -47,11 +64,19 @@ export function getApiErrorMessage(
   error,
   fallback = 'Something went wrong. Please try again.'
 ) {
-  return (
-    error?.response?.data?.message ||
-    error?.message ||
-    fallback
-  );
+  if (error?.response?.data?.message) {
+    return error.response.data.message;
+  }
+
+  if (error?.code === 'ECONNABORTED') {
+    return 'Request timed out. The backend server may be starting up—please retry in a few seconds.';
+  }
+
+  if (!error?.response) {
+    return 'Unable to connect to the backend API (network or CORS issue). Verify VITE_API_URL and backend CORS settings.';
+  }
+
+  return error?.message || fallback;
 }
 
 export function getAssetUrl(assetPath) {
@@ -59,9 +84,8 @@ export function getAssetUrl(assetPath) {
   if (assetPath.startsWith('http://') || assetPath.startsWith('https://')) {
     return assetPath;
   }
-  const baseUrl = import.meta.env.VITE_API_URL || '/api';
-  if (baseUrl.startsWith('http://') || baseUrl.startsWith('https://')) {
-    return `${baseUrl.replace(/\/api\/?$/, '')}${assetPath}`;
+  if (API_BASE_URL.startsWith('http://') || API_BASE_URL.startsWith('https://')) {
+    return `${API_BASE_URL.replace(/\/api$/, '')}${assetPath}`;
   }
   return assetPath;
 }

@@ -11,12 +11,29 @@ export function getDatabaseStatus() {
   return STATE_LABELS[mongoose.connection.readyState] || 'disconnected';
 }
 
+export function isDatabaseConnected() {
+  return mongoose.connection.readyState === 1;
+}
+
+export async function verifyDatabaseConnection() {
+  if (!isDatabaseConnected() || !mongoose.connection.db) {
+    return false;
+  }
+
+  try {
+    await mongoose.connection.db.admin().ping();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function connectDB() {
-  const uri = process.env.MONGODB_URI?.trim();
+  const uri = (process.env.MONGODB_URI || process.env.MONGO_URI)?.trim();
 
   if (!uri) {
     console.warn(
-      '[DB] MONGODB_URI is not set in server/.env. Server started without a database connection.'
+      '[DB] MONGODB_URI is not set. Server started without a database connection.'
     );
     return false;
   }

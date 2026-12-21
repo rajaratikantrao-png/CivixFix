@@ -45,6 +45,18 @@ async function runTests() {
   const uploadedPaths = [];
 
   try {
+    const rootRes = await requestJson(`${baseUrl}/`);
+    assert.equal(rootRes.status, 200);
+    assert.equal(rootRes.data.success, true);
+    assert.equal(rootRes.data.message, 'CiviXFix Backend API is running');
+    assert.equal(rootRes.data.status, 'healthy');
+
+    const healthRes = await requestJson(`${baseUrl}/api/health`);
+    assert.equal(healthRes.status, 200);
+    assert.equal(healthRes.data.success, true);
+    assert.equal(healthRes.data.message, 'CiviXFix API is healthy');
+    assert.equal(healthRes.data.database, 'connected');
+
     const citizenOneCreds = {
       name: 'Test Citizen One',
       email: `citizen1-${runTag}@example.com`,

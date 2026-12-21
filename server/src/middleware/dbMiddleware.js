@@ -1,8 +1,8 @@
-import mongoose from 'mongoose';
+import { isDatabaseConnected } from '../config/db.js';
 import createHttpError from '../utils/createHttpError.js';
 
 export function requireDatabase(req, res, next) {
-  if (mongoose.connection.readyState !== 1) {
+  if (!isDatabaseConnected()) {
     return next(
       createHttpError(
         503,

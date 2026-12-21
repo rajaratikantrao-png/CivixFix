@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import './config/env.js';
 import app from './app.js';
 import { connectDB } from './config/db.js';
 
@@ -8,7 +8,7 @@ async function startServer() {
   await connectDB();
 
   const server = app.listen(PORT, () => {
-    console.log(`[Server] CivixFix API listening on http://localhost:${PORT}`);
+    console.log(`[Server] CiviXFix API listening on http://localhost:${PORT}`);
   });
 
   process.on('unhandledRejection', (err) => {

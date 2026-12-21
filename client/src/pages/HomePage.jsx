@@ -352,11 +352,15 @@ export default function HomePage() {
                 </div>
                 <div className="health-item">
                   <span className="health-label">Service</span>
-                  <strong>{health.service}</strong>
+                  <strong>{health.service || 'CiviXFix API'}</strong>
                 </div>
                 <div className="health-item">
                   <span className="health-label">Last Checked</span>
-                  <span>{new Date(health.timestamp).toLocaleString()}</span>
+                  <span>
+                    {health.timestamp
+                      ? new Date(health.timestamp).toLocaleString()
+                      : 'Just now'}
+                  </span>
                 </div>
               </div>
             )
